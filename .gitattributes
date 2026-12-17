@@ -1,0 +1,4 @@
+* text=auto eol=lf
+/templates/*.elf.in binary
+/evidence/device/*.json.gz binary
+/ptx/*.ptx text eol=lf

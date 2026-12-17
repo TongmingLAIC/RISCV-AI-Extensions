@@ -1,0 +1,66 @@
+.version 8.7
+.target sm_90a
+.address_size 64
+.visible .entry tensor_probe(.param .u64 dst,.param .u64 src){
+.reg .u64 %p,%q,%off;
+.reg .u32 %lane;
+ld.param.u64 %p,[src];
+ld.param.u64 %q,[dst];
+mov.u32 %lane,%tid.x;
+.reg .u32 %sample;
+.reg .u64 %base;
+mov.u32 %sample,%ctaid.x;
+mul.wide.u32 %off,%sample,5120;
+add.u64 %base,%p,%off;
+mul.wide.u32 %off,%sample,2048;
+add.u64 %q,%q,%off;
+mul.wide.u32 %off,%lane,20;
+add.u64 %p,%base,%off;
+add.u64 %p,%p,2560;
+
+mul.wide.u32 %off,%lane,16;
+add.u64 %q,%q,%off;
+.reg .f32 %d<4>;
+ld.global.f32 %d0,[%p+0];
+ld.global.f32 %d1,[%p+4];
+ld.global.f32 %d2,[%p+8];
+ld.global.f32 %d3,[%p+12];
+.shared .align 128 .b8 tile[32768];
+.reg .u32 %ix,%start,%addr,%x,%y,%z;
+.reg .u64 %da,%db,%ptr;
+.reg .pred %loop,%left,%pd;
+mov.u32 %start,tile;
+
+shl.b32 %ix,%lane,2;
+L_init:
+cvt.u64.u32 %ptr,%ix;
+add.u64 %ptr,%base,%ptr;
+ld.global.u32 %z,[%ptr];
+setp.lt.u32 %left,%ix,2048;
+selp.b32 %y,0,6144,%left;
+add.u32 %addr,%start,%ix;
+add.u32 %addr,%addr,%y;
+st.shared.u32 [%addr],%z;
+add.u32 %ix,%ix,512;
+setp.lt.u32 %loop,%ix,2560;
+@%loop bra L_init;
+bar.sync 0;
+fence.proxy.async.shared::cta;
+bar.sync 0;
+shr.u32 %start,%start,4;
+cvt.u64.u32 %ptr,%start;
+or.b64 %da,%ptr,0x0000001000080000;
+add.u64 %db,%ptr,0x0000002000080200;
+setp.lt.u32 %pd,%lane,128;
+.reg .b32 %e<1>;
+ld.global.b32 %e0,[%p+16];
+wgmma.fence.sync.aligned;
+wgmma.mma_async.sp.sync.aligned.m64n8k32.f32.f16.f16 {%d0,%d1,%d2,%d3},%da,%db,%e0,0,%pd,1,1,0,0;
+wgmma.commit_group.sync.aligned;
+wgmma.wait_group.sync.aligned 0;
+st.global.f32 [%q+0],%d0;
+st.global.f32 [%q+4],%d1;
+st.global.f32 [%q+8],%d2;
+st.global.f32 [%q+12],%d3;
+ret;
+}

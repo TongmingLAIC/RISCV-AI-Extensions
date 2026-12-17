@@ -1,0 +1,188 @@
+[
+  {
+    "arch": "sm70",
+    "gpu": "Tesla V100S-PCIE-32GB",
+    "cc": "7.0",
+    "driver_api": 12020,
+    "python": "3.10.12",
+    "utc": "2026-12-16T01:56:28.973263+00:00",
+    "checks": [
+      {
+        "name": "HMMA.884.F32.F32.STEP0",
+        "case": "unit",
+        "components": 64,
+        "cubin_sha256": "4646f9e2c597acd428767c5e89c5e4195fb860a665d48e424baf88cb09ddff94",
+        "input_sha256": "0f34debff68a0c91bd271f43995fac2eb80298efeacf036fdc3d5328c14e1b53",
+        "output_sha256": "ef818a604596e663737ca3cd2fa43107ec9ec6ff753528960c07ce019000cc19"
+      },
+      {
+        "name": "HMMA.884.F32.F32.STEP0",
+        "case": "signed",
+        "components": 64,
+        "cubin_sha256": "4646f9e2c597acd428767c5e89c5e4195fb860a665d48e424baf88cb09ddff94",
+        "input_sha256": "6245cb2556ceca4ea891d0a402fffee3ac2890c5aa3432858d17cef941bbf682",
+        "output_sha256": "45dd33eac5d8b15df5df562284359b893e3c101cb28c7f1922d749a3ad73acab"
+      }
+    ]
+  },
+  {
+    "arch": "sm75",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "cc": "7.5",
+    "driver_api": 13020,
+    "python": "3.12.3",
+    "utc": "2026-12-16T01:56:29.127513+00:00",
+    "checks": [
+      {
+        "name": "IMMA.8816.S8.S8",
+        "case": "unit",
+        "components": 64,
+        "cubin_sha256": "37d1f707ac75e3c1c9c1e844f1f198a610e209a67eb8d38844a7a1dbdb8d9407",
+        "input_sha256": "7b737e220f4305c65551bd3931e3be2f9935eab8d95ab066a853d0ca539584aa",
+        "output_sha256": "e38b4a9a682a350a0315f9596b0cf7039d2fa2bd7e068c46176c16ea9e7c645f"
+      },
+      {
+        "name": "IMMA.8816.S8.S8",
+        "case": "signed",
+        "components": 64,
+        "cubin_sha256": "37d1f707ac75e3c1c9c1e844f1f198a610e209a67eb8d38844a7a1dbdb8d9407",
+        "input_sha256": "778edcbd6626a1e1cc2e104a9dfcb5c4d92af765030fb31356b157e5d6574e80",
+        "output_sha256": "2e134690897c8d6f6012ddf058c6a7fce6cfc720b0b86ea691863d2d803dfced"
+      }
+    ]
+  },
+  {
+    "arch": "sm86",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "cc": "8.6",
+    "driver_api": 13020,
+    "python": "3.12.3",
+    "utc": "2026-12-16T01:56:29.055965+00:00",
+    "checks": [
+      {
+        "name": "HMMA.16816.F32",
+        "case": "unit",
+        "components": 128,
+        "cubin_sha256": "033d9adeb12ac82c5d33e756916d9cf26efa36a970ec90d7543ab931050952bd",
+        "input_sha256": "0f34debff68a0c91bd271f43995fac2eb80298efeacf036fdc3d5328c14e1b53",
+        "output_sha256": "b52b3194389d275d237c4493252aeb02359157cf7e54495db40956c2b1b842b1"
+      },
+      {
+        "name": "HMMA.16816.F32",
+        "case": "signed",
+        "components": 128,
+        "cubin_sha256": "033d9adeb12ac82c5d33e756916d9cf26efa36a970ec90d7543ab931050952bd",
+        "input_sha256": "6245cb2556ceca4ea891d0a402fffee3ac2890c5aa3432858d17cef941bbf682",
+        "output_sha256": "3b40d3e7bc328d974a2cd25a0c54acf2cee7cb9d86eff5c72af1bbf096a813b8"
+      },
+      {
+        "name": "HMMA.SP.16816.F32",
+        "case": "unit",
+        "components": 128,
+        "cubin_sha256": "33b98067fc87a80277e2d2293e9d6e8e49991a73157e1568a76d3385baba10d2",
+        "input_sha256": "700920800573e7d71451cb8af1051c9fd584a5797ec2c94d31ec120b7a6e687e",
+        "output_sha256": "8a3e3f0a2b3ff00fc24115658aa72465fefdb58ab7754620a32ec0513f503d93"
+      },
+      {
+        "name": "HMMA.SP.16816.F32",
+        "case": "signed",
+        "components": 128,
+        "cubin_sha256": "33b98067fc87a80277e2d2293e9d6e8e49991a73157e1568a76d3385baba10d2",
+        "input_sha256": "6c0d346c4fa698b0ba880d989cef4046433ea94b37f65030353e0709ca9c8531",
+        "output_sha256": "ff5e9c50e7898a15c92cb9cd8ef300691cf5a3fe8c64ed6cf45a172a35c6a7ee"
+      }
+    ]
+  },
+  {
+    "arch": "sm90a",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cc": "9.0",
+    "driver_api": 13000,
+    "python": "3.10.12",
+    "utc": "2026-12-16T01:56:31.554725+00:00",
+    "checks": [
+      {
+        "name": "HGMMA.SP.64x8x32.F32",
+        "case": "unit",
+        "components": 512,
+        "cubin_sha256": "1e5a15f0a83f98f5dad451b9bea1593ffc1f43324d98578003d9c39934860c03",
+        "input_sha256": "8080df2d620e001c1603a38596c82e02239e80d389a6d2f378f4cc8f0a55a7ae",
+        "output_sha256": "c8c0e268ca3e9eab23a43c88f702f0297d782a1f0ed0aa0f0143084d9d573577"
+      },
+      {
+        "name": "HGMMA.SP.64x8x32.F32",
+        "case": "signed",
+        "components": 512,
+        "cubin_sha256": "1e5a15f0a83f98f5dad451b9bea1593ffc1f43324d98578003d9c39934860c03",
+        "input_sha256": "5813f1cc3d2af1e61141410a9098a17db9924cd17d218a3709428a58b72a0c01",
+        "output_sha256": "f3d7821ace33a1ec4c91278e87e3f06617ec679077aa4302f76dbced831d974b"
+      },
+      {
+        "name": "HGMMA.SP.64x8x32.F32",
+        "case": "layout",
+        "components": 512,
+        "cubin_sha256": "1e5a15f0a83f98f5dad451b9bea1593ffc1f43324d98578003d9c39934860c03",
+        "input_sha256": "733713e064bb6bc4d42b5656faa06e9970d2d79dcfef7c2619a43c8465bf62a9",
+        "output_sha256": "c8c0e268ca3e9eab23a43c88f702f0297d782a1f0ed0aa0f0143084d9d573577"
+      },
+      {
+        "name": "HGMMA.SP.REGOFFSET.64x8x32.F32",
+        "case": "unit",
+        "components": 512,
+        "cubin_sha256": "d95bf33849eb8047f754369501fda1a8aa1100c68f00a5437485a1dbc742f371",
+        "input_sha256": "8080df2d620e001c1603a38596c82e02239e80d389a6d2f378f4cc8f0a55a7ae",
+        "output_sha256": "c8c0e268ca3e9eab23a43c88f702f0297d782a1f0ed0aa0f0143084d9d573577"
+      },
+      {
+        "name": "HGMMA.SP.REGOFFSET.64x8x32.F32",
+        "case": "signed",
+        "components": 512,
+        "cubin_sha256": "d95bf33849eb8047f754369501fda1a8aa1100c68f00a5437485a1dbc742f371",
+        "input_sha256": "5813f1cc3d2af1e61141410a9098a17db9924cd17d218a3709428a58b72a0c01",
+        "output_sha256": "f3d7821ace33a1ec4c91278e87e3f06617ec679077aa4302f76dbced831d974b"
+      },
+      {
+        "name": "HGMMA.SP.REGOFFSET.64x8x32.F32",
+        "case": "layout",
+        "components": 512,
+        "cubin_sha256": "d95bf33849eb8047f754369501fda1a8aa1100c68f00a5437485a1dbc742f371",
+        "input_sha256": "733713e064bb6bc4d42b5656faa06e9970d2d79dcfef7c2619a43c8465bf62a9",
+        "output_sha256": "18386ab164b2e58fe1a43c094be8ce81f48c4549653c7e2c95202bec624d9921"
+      }
+    ]
+  },
+  {
+    "arch": "sm120a",
+    "gpu": "NVIDIA RTX 6000D",
+    "cc": "12.0",
+    "driver_api": 13020,
+    "python": "3.10.12",
+    "utc": "2026-12-16T01:56:29.338392+00:00",
+    "checks": [
+      {
+        "name": "MXQMMA.SF.16832.F32.S2_6.S2_6.E8",
+        "case": "unit",
+        "components": 128,
+        "cubin_sha256": "bb94a51ce9584ff9d40e9610da1d76a9d20b2a60453b05bfaf22da23332d0baa",
+        "input_sha256": "21a3d2ac51de73486af104ae679bab8528822d3da61c0969f6801d2aa2b3bedf",
+        "output_sha256": "debb0a7d4550565038da48fbc3db7eeeb71dee6e68dd6477a85e8b5dc327310a"
+      },
+      {
+        "name": "MXQMMA.SF.16832.F32.S2_6.S2_6.E8",
+        "case": "signed",
+        "components": 128,
+        "cubin_sha256": "bb94a51ce9584ff9d40e9610da1d76a9d20b2a60453b05bfaf22da23332d0baa",
+        "input_sha256": "cfeb09fb98469b2b226a865833919f3c949e9711b9ec44924c9e500ccbd324ee",
+        "output_sha256": "e24960c99b98c14fe542c30b840ef59f90e8433f21ea56fa45e7034cdd86c5c9"
+      },
+      {
+        "name": "MXQMMA.SF.16832.F32.S2_6.S2_6.E8",
+        "case": "custom",
+        "components": 128,
+        "cubin_sha256": "7d34bb3fc21c5906d9eacfda3f6d81d670813fa90423b5d312c0a8cdf267274c",
+        "input_sha256": "5af5bb001410ed25241ca0b7d0a80d64f777bb9335cc44ac5219df775733416e",
+        "output_sha256": "8446d3f8ef034abc56329d5d7d13a6f92ac99fb94e9cf9baab7b6ab51a275052"
+      }
+    ]
+  }
+]

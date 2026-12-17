@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor Core SASS · Public study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#122d32;font:15px/1.5 system-ui,sans-serif}main{max-width:1130px;margin:auto;padding:26px 22px 46px}header{border-top:4px solid #14786d;padding:15px 0}h1{font-size:clamp(26px,5vw,43px);letter-spacing:-1.5px;margin:5px 0}h2{font-size:19px;margin:0 0 6px}.cap,code,select,input,button{font:13px ui-monospace,Consolas,monospace}.cap{letter-spacing:1.4px;text-transform:uppercase;color:#097464}p{margin:4px 0 13px;color:#4f656a}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#365058;border:1px solid #19363b;border-radius:12px;overflow:hidden}.stats div{padding:15px 22px;background:#123239;color:#d8e6e2}.stats b{display:block;font-size:29px;font-variant-numeric:tabular-nums;color:#89e5ca}section{border:1px solid #d6dedb;background:white;padding:20px;margin-top:17px;border-radius:12px}.table{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;text-align:left}td,th{padding:6px 10px;font-size:13px;border-radius:3px}td{background:#f1f4f4}.single{background:#d4f3e7;color:#075e51}.sequence{background:#d8e5fb;color:#274977}.helper{background:#ffe9cc;color:#85450d}.rejected{color:#687175}input,select{padding:8px;border:1px solid #a9bab7;border-radius:5px;background:#fbfdfc;color:inherit;max-width:100%;min-width:0}select{width:100%;font-weight:bold}label{display:block;font-size:12px;color:#4f656a}input{width:100%;margin-top:4px}#bits{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:15px 0 10px}button{cursor:pointer}#bits button{padding:7px 0;font-size:11px;border:none;border-radius:4px;background:#edf1f0;color:#415a60}#bits .reg{background:#baecdc;color:#004f42}#bits .mnemonic{background:#f9b583;color:#6d2500}#bits .operands{background:#cddff7;color:#244473}#bits .other,#bits .unrendered{background:#dee1e0;color:#737f80}#bits .hit{background:#9e3610;color:white}#bits button:focus,#bits button:hover{outline:2px solid #17393f}.controls{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:end;gap:12px;margin:10px 0 14px}#detail,#route{display:block;padding:11px 12px;background:#f0f6f4;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}a{color:#126b5c}footer{padding:17px 0;font-size:13px;color:#536a6d}
+@media(max-width:720px){main{padding:14px 10px}section{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.stats div{padding:10px}.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}#bits{grid-template-columns:repeat(16,1fr);gap:2px}#bits button{font-size:10px}}
+</style>
+<main>
+<header><div class="cap">Five generations · Public experiment</div>
+<h1>Tensor Core SASS</h1>
+<p>Inspect compiler decisions, single-bit changes and physical input routes for seven matrix instructions.</p></header>
+<div id="stats" class="stats"></div>
+<section><h2>01 &nbsp; PTX compilation</h2>
+<p>Each row uses the same PTX body on five targets. A helper contains a call. A rejection describes this compiler run.</p>
+<div class="table"><table id="matrix"></table></div></section>
+<section><h2>02 &nbsp; One-bit scan</h2>
+<p>Each cell flips one bit of the selected compiler control. Green marks a register index, blue another operand and orange a matrix mnemonic. Dark orange marks a selected candidate.</p>
+<label>Compiler control<select id="seed"></select></label>
+<div id="bits"></div>
+<code id="detail"></code>
+</section>
+<section><h2>03 &nbsp; Candidate evidence</h2>
+<p>Counts are per control. An operand class groups machine words with the same printed mnemonic and operands. A dash indicates no matching mnemonic in the six PTX controls for this target.</p>
+<div class="table"><table id="candidates"><tr><th>Target</th><th>Instruction</th><th>Words</th><th>Classes</th><th>PTX hits</th></tr></table></div></section>
+<section><h2>04 &nbsp; Measured operand routes</h2>
+<p>Select an output to inspect its inferred inputs. Indices count physical elements from zero. E denotes the metadata nibble. Scale indices count bytes.</p>
+<div class="controls"><label>Public instruction<select id="form"></select></label><label id="laneLabel">Lane<input type="number" id="lane" min="0" value="0"></label><label>Component<input type="number" id="component" min="0" value="0"></label></div>
+<code id="route"></code><p id="measure"></p></section>
+<footer>Offline report · <a href="REPORT.md">Summary</a> · <a href="bits.csv">Bit observations</a> · <a href="families.csv">Families</a> · <a href="fields.csv">Registers</a> · <a href="kernels.csv">Kernel hashes</a> · <a href="hopper_metadata.csv">H100 metadata</a> · <a href="holdouts.csv">Holdouts</a></footer>
+</main>
+<script>
+const db=__PUBLIC_DATA__;
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls=''){const x=document.createElement(tag);x.textContent=text;x.className=cls;parent.appendChild(x);return x}
+for(const [key,title] of [['forms','Public forms'],['probes','Mapping probes'],['routes','Output routes'],['holdout_components','Held-out values']]){
+ const d=add(el('stats'),'div','');add(d,'b',db.stats[key].toLocaleString('en'));add(d,'span',title)
+}
+const tr=add(el('matrix'),'tr','');add(tr,'th','PTX source');
+for (const a of new Set(db.matrix.map(x=>x.arch)))add(tr,'th',a);
+for(const p of db.scans){
+ const line=add(el('matrix'),'tr','');add(line,'th',p.tag);
+ for(const c of db.matrix.filter(x=>x.tag===p.tag))add(line,'td',c.status,c.status).title=c.matrix_count+' MMA instructions, '+c.calls+' calls';
+ add(el('seed'),'option',p.arch+' / '+p.tag);
+ for (const t of p.targets) {
+  const row=add(el('candidates'),'tr','');
+  for (const v of [p.arch,t.name,t.words,t.operand_classes,t.compiler_controls.join(', ')||'—'])add(row,'td',v)
+ }
+}
+function drawBits(){
+ const p=db.scans[el('seed').selectedIndex],area=el('bits');area.replaceChildren();
+ const hit=p.targets.find(t=>t.bit!==null);
+ function show(i){el('detail').textContent='Bit '+i+'   '+p.effects[i]+'   ·   '+p.opcode_rendered+' / 4096 opcode trials rendered\n'+(hit?'Candidate from bit '+hit.bit+'   '+hit.name:'Compiler target   '+p.targets[0].name)}
+ p.effects.forEach((v,i)=>{const b=add(area,'button',i,hit&&hit.bit===i?'hit':/^r\d/.test(v)?'reg':v);b.title=v;b.onfocus=b.onmouseenter=b.onclick=()=>show(i)});
+ show(hit?hit.bit:16)
+}
+for(const r of db.items)add(el('form'),'option',r.arch+' / '+r.name);
+function route(){
+ const m=db.items[el('form').selectedIndex];
+ function constrain(id,n){const input=el(id);input.max=n-1;input.value=Math.min(n-1,Math.max(0,Math.floor(Number(input.value)||0)));return Number(input.value)}
+ const lane=constrain('lane',m.lanes),part=constrain('component',m.per_lane);
+ const index=lane*m.per_lane+part,r=m.routes[index];
+ const lines=['D['+index+'] ← C['+r.c+'] + '+(r.groups.length?'selected products':'products')];
+ if(r.groups.length) for(const [a,b,positions,e] of r.groups)lines.push('A['+a+', '+b+']   B['+positions.join(', ')+']   E['+e+']');
+ else lines.push(r.pairs.map(([a,b])=>'A['+a+'] × B['+b+']').join('  +  '));
+ if('sa' in r)lines.push('Product scale   SA['+r.sa+'] and SB['+r.sb+']');
+ el('route').textContent=lines.join('\n');
+ el('measure').textContent=m.probes+' probes · '+m.holdouts.length+' held-out inputs · '+m.holdouts.reduce((s,x)=>s+x.errors,0)+' mismatches'
+}
+el('seed').onchange=drawBits;
+el('form').onchange=el('lane').onchange=el('component').onchange=route;
+el('seed').selectedIndex=4;el('form').selectedIndex=5;drawBits();route()
+</script>
+</html>

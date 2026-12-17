@@ -1,0 +1,229 @@
+{
+  "examples": [
+    {
+      "arch": "sm70",
+      "name": "HMMA.884.F32.F32.STEP0",
+      "operation": {
+        "shape": "8x8x4",
+        "input": "f16",
+        "acc": "f32",
+        "sparse": false,
+        "scale": "none"
+      },
+      "operands": "R8, R24.ROW, R40.COL, R56",
+      "opcode": "0x236",
+      "function": "0x50000000000000000000",
+      "control": "0x1ffef",
+      "template": "sm70-frame",
+      "hardware_sha256": "4646f9e2c597acd428767c5e89c5e4195fb860a665d48e424baf88cb09ddff94",
+      "widths": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "arch": "sm75",
+      "name": "IMMA.8816.S8.S8",
+      "operation": {
+        "shape": "8x8x16",
+        "input": "s8",
+        "acc": "s32",
+        "sparse": false,
+        "scale": "none"
+      },
+      "operands": "R8, R24.ROW, R40.COL, R56",
+      "opcode": "0x237",
+      "function": "0x54000000000000000000",
+      "control": "0x1ffef",
+      "template": "sm75-frame",
+      "hardware_sha256": "37d1f707ac75e3c1c9c1e844f1f198a610e209a67eb8d38844a7a1dbdb8d9407",
+      "widths": [
+        2,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "arch": "sm86",
+      "name": "HMMA.16816.F32",
+      "operation": {
+        "shape": "16x8x16",
+        "input": "f16",
+        "acc": "f32",
+        "sparse": false,
+        "scale": "none"
+      },
+      "operands": "R8, R24, R40, R56",
+      "opcode": "0x23c",
+      "function": "0x18000000000000000000",
+      "control": "0x1ffef",
+      "template": "sm86-frame",
+      "hardware_sha256": "033d9adeb12ac82c5d33e756916d9cf26efa36a970ec90d7543ab931050952bd",
+      "widths": [
+        4,
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "arch": "sm86",
+      "name": "HMMA.SP.16816.F32",
+      "operation": {
+        "shape": "16x8x16",
+        "input": "f16",
+        "acc": "f32",
+        "sparse": true,
+        "scale": "none"
+      },
+      "operands": "R8, R24, R40, R56, R72, 0x0",
+      "opcode": "0x23c",
+      "function": "0x1a000000000000000000",
+      "control": "0x1ffef",
+      "template": "sm86-frame",
+      "hardware_sha256": "33b98067fc87a80277e2d2293e9d6e8e49991a73157e1568a76d3385baba10d2",
+      "widths": [
+        4,
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "arch": "sm90a",
+      "name": "HGMMA.SP.64x8x32.F32",
+      "operation": {
+        "shape": "64x8x32",
+        "input": "f16",
+        "acc": "f32",
+        "sparse": true,
+        "scale": "none",
+        "metadata": "standard"
+      },
+      "operands": "R24, GDESC[UR4], R24, !UP0, R28, 0x0, GSB0",
+      "opcode": "0x9f0",
+      "function": "0xa000800000000000000",
+      "control": "0x7f3",
+      "template": "sm90a-probe",
+      "hardware_sha256": "1e5a15f0a83f98f5dad451b9bea1593ffc1f43324d98578003d9c39934860c03"
+    },
+    {
+      "arch": "sm90a",
+      "name": "HGMMA.SP.REGOFFSET.64x8x32.F32",
+      "operation": {
+        "shape": "64x8x32",
+        "input": "f16",
+        "acc": "f32",
+        "sparse": true,
+        "scale": "none",
+        "metadata": "regoffset"
+      },
+      "operands": "R24, GDESC[UR4], R24, !UP0, R28, 0x0, GSB0",
+      "opcode": "0x9f0",
+      "function": "0xe000800000000000000",
+      "control": "0x7f3",
+      "template": "sm90a-probe",
+      "hardware_sha256": "d95bf33849eb8047f754369501fda1a8aa1100c68f00a5437485a1dbc742f371"
+    },
+    {
+      "arch": "sm120a",
+      "name": "MXQMMA.SF.16832.F32.S2_6.S2_6.E8",
+      "operation": {
+        "shape": "16x8x32",
+        "input": "s2_6",
+        "acc": "f32",
+        "sparse": false,
+        "scale": "e8"
+      },
+      "operands": "R4, R4, R14, R8, R0, R17, URZ",
+      "opcode": "0x47e",
+      "function": "0x0",
+      "control": "0x27ef",
+      "template": "sm120a-probe",
+      "hardware_sha256": "bb94a51ce9584ff9d40e9610da1d76a9d20b2a60453b05bfaf22da23332d0baa",
+      "widths": [
+        4,
+        4,
+        2,
+        4
+      ]
+    }
+  ],
+  "templates": {
+    "sm70-frame": {
+      "sha256": "2d2f324f8b079a090e5d2044e4f40a18f3346716c30cc2097769bbcff138fd84",
+      "offset": 2192,
+      "pc": 656,
+      "abi": {
+        "dst_bytes": 16384,
+        "src_bytes": 16384,
+        "stride": 512,
+        "threads": 32,
+        "tile": 0
+      }
+    },
+    "sm75-frame": {
+      "sha256": "54327238106d6ee5e5b5198595743a730bc8c5afae93cff566995d10c9408694",
+      "offset": 2144,
+      "pc": 608,
+      "abi": {
+        "dst_bytes": 16384,
+        "src_bytes": 16384,
+        "stride": 512,
+        "threads": 32,
+        "tile": 0
+      }
+    },
+    "sm86-frame": {
+      "sha256": "376db29d3be5526de5e3ff68d0189a262bf5b603bb7824bc3c3d30d6275d489e",
+      "offset": 2160,
+      "pc": 624,
+      "abi": {
+        "dst_bytes": 16384,
+        "src_bytes": 16384,
+        "stride": 512,
+        "threads": 32,
+        "tile": 0
+      }
+    },
+    "sm90a-probe": {
+      "sha256": "2c28ce5821397899d148218a3b8764eac47f01288d4d280d9952968f534b3a5d",
+      "offset": 3408,
+      "pc": 2000,
+      "abi": {
+        "dst_bytes": 2048,
+        "src_bytes": 5120,
+        "stride": 20,
+        "threads": 128,
+        "tile": 2560
+      }
+    },
+    "sm120a-probe": {
+      "sha256": "5c25804f5c2564914a7dd7a240ec5fd3c35d6cd598ff19a903b13942a9b7f644",
+      "offset": 2016,
+      "pc": 352,
+      "abi": {
+        "dst_bytes": 512,
+        "src_bytes": 2560,
+        "stride": 80,
+        "threads": 32,
+        "tile": 0
+      }
+    },
+    "sm120a-frame": {
+      "sha256": "8752c26075a4cc22a119c7196a0ba1090293b1ee9313b05dd6270e3531e37719",
+      "offset": 2304,
+      "pc": 640,
+      "abi": {
+        "dst_bytes": 16384,
+        "src_bytes": 16384,
+        "stride": 512,
+        "threads": 32,
+        "tile": 0
+      }
+    }
+  }
+}

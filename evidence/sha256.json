@@ -1,0 +1,23 @@
+{
+  "blackwell_check.json": "6bc575c2e105f0b3fe03545c5ba8d0f44e4f97b2fa38a2a96c273345b8f5edc8",
+  "evidence/compiler.json": "61c0ca595333a71e91a5ef5d7736a77cc01eccfd68dbeb4213eaa9570977789f",
+  "evidence/device/sm120a.json.gz": "cfe3060bd12656fba43631f2d34635280165739aba9f89b2310904df6c7b063d",
+  "evidence/device/sm70.json.gz": "2ff7fb121b23a9355d54a76a7de56db8d05692228b3dab8119651a5b613d20f0",
+  "evidence/device/sm75.json.gz": "c372fc43dd82e5f163ff0b58341b44ed4e0f57c0c7a3acda4d0e706e03d0217c",
+  "evidence/device/sm86.json.gz": "4310b2f65b3ca59f2a1deac9d8ccac28085274579be98ec359e4e9f50ff20408",
+  "evidence/device/sm90a.json.gz": "99daedfd8b43c88213af0f9b71e193ba84d93bd22cbe9a88e1f8b237e868cd65",
+  "examples.json": "508a264fbc76faf975a12e1e4c4ca4b9a7be5ffa6988ba65c8561802ce561fbd",
+  "gpu_results.json": "b84ebee6041df76a23c731e9a7f97739cc1fa4dc95cd9325fb5222705bafd43d",
+  "ptx/ampere_dense.ptx": "bb60807f57b3f23d79c3bf69582b310812e28d4ef0332c01266eaf71665b40e0",
+  "ptx/ampere_sparse.ptx": "3139c30b4cecf490900a963653272fcc92f4b743d58ddd5f2496d2a1b78b675b",
+  "ptx/blackwell.ptx": "4434c4b093e12687f12ac5180a69f4a38c1d80ea5988605f96d8b8a55bca3e3e",
+  "ptx/hopper.ptx": "2e3be572180c9f00130e6d9233f3515844193f54097aa8a533564a6c1967f5e8",
+  "ptx/turing.ptx": "ae4bb83d8bb27d15b1c68982ed617c8ca5f190ae3601ffd3f5351fcb7ebe0ef7",
+  "ptx/volta.ptx": "accbd3c6296441d6447f5779c25b2e1c930e643b1f5acffbae2aa49d4ae371f7",
+  "templates/sm120a-frame.elf.in": "8752c26075a4cc22a119c7196a0ba1090293b1ee9313b05dd6270e3531e37719",
+  "templates/sm120a-probe.elf.in": "5c25804f5c2564914a7dd7a240ec5fd3c35d6cd598ff19a903b13942a9b7f644",
+  "templates/sm70-frame.elf.in": "2d2f324f8b079a090e5d2044e4f40a18f3346716c30cc2097769bbcff138fd84",
+  "templates/sm75-frame.elf.in": "54327238106d6ee5e5b5198595743a730bc8c5afae93cff566995d10c9408694",
+  "templates/sm86-frame.elf.in": "376db29d3be5526de5e3ff68d0189a262bf5b603bb7824bc3c3d30d6275d489e",
+  "templates/sm90a-probe.elf.in": "2c28ce5821397899d148218a3b8764eac47f01288d4d280d9952968f534b3a5d"
+}

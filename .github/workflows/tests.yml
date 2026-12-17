@@ -1,0 +1,24 @@
+name: Five-generation research
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run tests without a GPU
+        run: python3 -m unittest -v
+      - name: Check example hashes
+        run: python3 demo.py
+      - name: Compare reference vectors with archived GPU results
+        run: python3 gpu_check.py --offline
+      - name: Reconstruct kernels and recover operand routes
+        run: python3 -m research replay
+      - name: Check published experiment results
+        run: diff -u docs/RESULTS.md build/replay/REPORT.md

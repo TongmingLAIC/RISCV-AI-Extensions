@@ -1,0 +1,9 @@
+{
+  "arch": "sm120a",
+  "instruction": "MXQMMA.SF.16832.F32.S2_6.S2_6.E8 R8, R12, R16, R20, R24, R28, URZ",
+  "gpu": "NVIDIA RTX 6000D",
+  "driver_api": 13020,
+  "cubin_sha256": "7d34bb3fc21c5906d9eacfda3f6d81d670813fa90423b5d312c0a8cdf267274c",
+  "input_sha256": "5af5bb001410ed25241ca0b7d0a80d64f777bb9335cc44ac5219df775733416e",
+  "output_sha256": "8446d3f8ef034abc56329d5d7d13a6f92ac99fb94e9cf9baab7b6ab51a275052"
+}
