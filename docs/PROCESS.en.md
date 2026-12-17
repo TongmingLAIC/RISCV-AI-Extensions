@@ -1,6 +1,6 @@
 # Reverse engineering Tensor Core instructions across five generations
 
-[Scope](../README.en.md) · [中文](PROCESS.md) · [Reference results](RESULTS.md)
+[Scope](../README.md) · [中文](PROCESS.md) · [Reference results](RESULTS.md)
 
 > **This project is for academic research purposes only.**
 

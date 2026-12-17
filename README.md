@@ -1,51 +1,51 @@
 # RISCV-AI-Extensions
 
-本项目以五代 NVIDIA GPU 产品的 Tensor Core 指令特征库为基础，研究 **RISC-V 社区 AI 指令扩展的设计方法与指令原语**。项目旨在推动国内 AI 指令扩展相关行业标准和国家标准的完善，并为相关国际标准的制定与修订提供实验依据。
+This project draws on a library of Tensor Core instruction features from five generations of NVIDIA GPUs to study **design methods and instruction primitives for AI extensions in the RISC-V community**. We aim to help improve industry and national standards for AI instruction extensions in China and to provide experimental evidence for developing and revising international standards.
 
-> **本项目仅用于学术研究。**
+> **This project is for academic research purposes only.**
 
-[English](README.en.md) · [逆向实验手册](docs/PROCESS.md) · [实验结果](docs/RESULTS.md) · [PTX 源码](ptx/) · [逆向代码](research/) · [指令生成](tensor_asm.py)
+[中文](README.zh.md) · [Lab guide](docs/PROCESS.en.md) · [Results](docs/RESULTS.md) · [PTX](ptx/) · [Research code](research/) · [Assembler](tensor_asm.py)
 
-本仓库展示如何从 PTX 源码、SASS 机器指令和实卡输出中提取并验证指令特征。以矩阵乘加为例，我们比较不同架构如何处理输入精度、稀疏元数据和缩放因子。RISC-V 社区可以据此讨论哪些行为应写入指令规范，哪些细节可由硬件实现自行决定。
+This repository shows how to extract and verify instruction features using PTX source, SASS machine instructions and measurements from physical GPUs. Using matrix multiply-accumulate operations, we compare how different architectures handle input precision, sparsity metadata and scale factors. The RISC-V community can use these results to discuss which behaviors the instruction specification should define and which details hardware implementers can choose.
 
-> **公开范围**
+> **Public scope**
 >
-> 我们已建立并持有本项目研究范围内的**全套指令库**，共 **2,099** 个“目标架构＋完整助记符”组合，覆盖 Volta、Turing、Ampere、Hopper 和 Blackwell。本仓库仅公开 **7 个代表性示例**及其生成与验证代码。如需完整指令表、全量编码规则和实验档案请联系我们。
+> We have built and maintain the **complete instruction library for this study**. It contains **2,099** distinct combinations of target architecture and full instruction mnemonic across Volta, Turing, Ampere, Hopper and Blackwell. This repository includes only **7 representative examples** and the code to generate and verify them. Please contact us for the complete instruction catalog, the full set of encoding rules and the experimental archives.
 
-## 从源码到实卡的逆向过程
+## Follow an instruction from PTX to hardware
 
-以 H100 为例，两种稀疏运算只差第 74 位。这个差异会改变乘数的位置，还是改变稀疏选择器的来源？通过 512 个输出分量的逐项配对，实验发现 A、B、C 的对应关系保持一致，变化来自元数据索引。可在交互报告中选择同一个线程和分量，切换两种指令直接比较。
+On H100, one bit separates two sparse operations. Does bit 74 change the multiplicands or the source of the sparse selector? Comparing 512 outputs shows identical A, B and C routes with different metadata indices. Switch between the two H100 forms in the interactive report to inspect the same lane and component.
 
-| 阶段 | 可以复现的实验 | 主要产物 |
+| Stage | Experiment | Outputs |
 |---|---|---|
-| P5 编译普查 | 把 6 份 PTX 分别编译到 5 个目标，核对 ELF 与反汇编 | `census.csv` |
-| P6 编码扫描 | 每个基准遍历 4,096 个低 12 位取值，再逐位翻转 128 位 | `bits.csv`、`fields.csv` |
-| P7 候选分组 | 按机器字去重，比较操作数、助记符、指令族和编译发射记录 | `families.csv`、`candidates.csv` |
-| P8 实卡语义 | 用 5,653 次探测恢复 1,536 个输出分量的输入映射，另用 21 组输入检验 | `routes/`、`hopper_metadata.csv`、`holdouts.csv` |
-| P8.5 机器码构造 | 重建 6 个 ELF 模板和 8 个内核，其中 1 个是额外的寄存器绑定 | `kernels.csv`、`kernels/` |
+| P5 Compilation | Compile six PTX sources for five targets and match ELF bytes with disassembly | `census.csv` |
+| P6 Encoding | Sweep 4,096 low-bit values and flip each of 128 bits per control | `bits.csv`, `fields.csv` |
+| P7 Grouping | Deduplicate words, group printed operands and mnemonics, and check compiler evidence | `families.csv`, `candidates.csv` |
+| P8 Device measurements | Infer 1,536 output routes from 5,653 probes and evaluate 21 held-out inputs | `routes/`, `hopper_metadata.csv`, `holdouts.csv` |
+| P8.5 Construction | Rebuild six ELF templates and eight kernels including one extra register binding | `kernels.csv`, `kernels/` |
 
-**第一次运行**只需 Python 3.10 以上版本和标准库。
+**Start offline** with Python 3.10 or newer and the standard library.
 
 ```bash
 python -m research replay
 ```
 
-打开 `build/replay/index.html`，可交互查看跨代编译矩阵、128 位扫描图、候选分组及任意输出分量的计算路径。此命令读取仓库的编译记录和五代实卡原始输出，重新推导并检查 4,608 个留出分量。基准结果为零误差。
+Open `build/replay/index.html` to explore the compiler matrix, 128-bit map, candidate groups and individual output routes. This mode reads compiler evidence and raw GPU outputs from the repository. It infers the routes again and checks 4,608 held-out components. The reference run found zero mismatches.
 
-**从源码重做实验**需要把 CUDA 12.8 的 `ptxas` 和 `nvdisasm` 加到 PATH。两个命令可独立运行。
+**Rebuild from source** with CUDA 12.8 `ptxas` and `nvdisasm` on PATH. Each command can run independently.
 
 ```bash
 python -m research derive
 python -m research build
 ```
 
-`derive` 只需 `ptx/` 和 `research/` 两个目录。`build` 还将新生成的内核与公开编码器、实卡哈希逐一核对，并重新分析随附的实卡数据。全新实测需在每个匹配的 Linux GPU 上运行 `python3 -m research capture --device 0`。详见[分步复现实验与更换数据](docs/PROCESS.md)。
+`derive` requires only the `ptx/` and `research/` directories. `build` also checks the new kernels against the public encoder and device hashes, then analyzes archived measurements. For fresh measurements run `python3 -m research capture --device 0` on each matching Linux GPU. See the [lab guide](docs/PROCESS.en.md) for the procedure and data format.
 
-本公开实验贯通全部阶段，范围限定在上述示例。它无法重新统计私有库的 2,099 项，也不包含全量候选清单。
+All stages apply to the seven examples. The private catalog count of 2,099 cannot be recomputed from this sample. The full candidate list remains private.
 
-## 快速生成指令
+## Generate instructions
 
-需要 Python 3.10 或更高版本。普通生成和离线实验仅使用标准库，在无 GPU、无 CUDA 的机器上也能运行。
+Use Python 3.10 or later. Assembly and the offline experiments require only the standard library. Both run on machines without CUDA or a GPU.
 
 ```bash
 python tensor_asm.py --list
@@ -55,59 +55,59 @@ python demo.py
 python gpu_check.py --offline
 ```
 
-第二条命令会选择 RTX 6000D 示例。下面两行分别给出机器字的数值和文件中的小端字节序。
+The second command selects the RTX 6000D example. The first line below is the integer value, and the second is the byte order in the output file.
 
 ```text
 128-bit 0x004fde0000003e087110000e0404747e
 LE      7e7404040e001071083e000000de4f00
 ```
 
-## 七个示例
+## Seven examples
 
-| GPU | 目标 | 公开指令 | 可以观察什么 |
+| GPU | Target | Published instruction | What to look for |
 |---|---|---|---|
-| Tesla V100S | `sm70` | `HMMA.884.F32.F32.STEP0` | 早期分步运算的第一步 |
-| RTX 2080 Ti | `sm75` | `IMMA.8816.S8.S8` | 两组有符号 8 位输入与 32 位整数累加 |
-| RTX 3090 | `sm86` | `HMMA.16816.F32` | FP16 输入与 FP32 累加 |
-| RTX 3090 | `sm86` | `HMMA.SP.16816.F32` | 同形状下加入稀疏元数据 |
-| H100 | `sm90a` | `HGMMA.SP.64x8x32.F32` | 128 线程组的稀疏运算 |
-| H100 | `sm90a` | `HGMMA.SP.REGOFFSET.64x8x32.F32` | 改变元数据布局的单比特差异 |
-| RTX 6000D | `sm120a` | `MXQMMA.SF.16832.F32.S2_6.S2_6.E8` | 带尺度的 Q2.6 输入与 FP32 累加 |
+| Tesla V100S | `sm70` | `HMMA.884.F32.F32.STEP0` | First step in a multi-instruction sequence |
+| RTX 2080 Ti | `sm75` | `IMMA.8816.S8.S8` | Signed 8-bit inputs and 32-bit integer accumulation |
+| RTX 3090 | `sm86` | `HMMA.16816.F32` | FP16 inputs and FP32 accumulation |
+| RTX 3090 | `sm86` | `HMMA.SP.16816.F32` | Sparse metadata at the same tile shape |
+| H100 | `sm90a` | `HGMMA.SP.64x8x32.F32` | Sparse operation across 128 threads |
+| H100 | `sm90a` | `HGMMA.SP.REGOFFSET.64x8x32.F32` | One bit changes the metadata layout |
+| RTX 6000D | `sm120a` | `MXQMMA.SF.16832.F32.S2_6.S2_6.E8` | Scaled Q2.6 inputs and FP32 accumulation |
 
-## 在真实 GPU 上复现
+## Reproduce on physical GPUs
 
-在装有匹配 GPU、可用 NVIDIA 驱动和 Python 3.10 以上版本的 Linux 主机上运行下列命令。脚本通过标准库 ctypes 调用 `libcuda.so.1`，不依赖 NumPy、PyTorch、私有数据或服务器配置。
+Run this on a Linux host with a matching GPU, a working NVIDIA driver and Python 3.10 or newer. The checker calls `libcuda.so.1` through ctypes. It needs no NumPy, PyTorch, private records or server configuration.
 
 ```bash
 python3 gpu_check.py --device 0
 ```
 
-设备号是 CUDA 可见设备的序号。脚本检测计算能力，在本机生成匹配的 cubin，确认其 SHA-256，加载内核并读回整个输出缓冲区，按字节比较 CPU 参考值。每次仅启动一个线程块。可加 `--json` 导出详细结果。无匹配架构、驱动报错或输出不符时退出码非零。
+The ordinal refers to the CUDA-visible device. The checker detects its compute capability, generates the matching cubins locally, verifies their SHA-256 digests and runs each kernel with one block. It reads back every output byte and compares it with a CPU reference. Add `--json` for detailed results. Unsupported targets, driver errors and mismatches produce a nonzero exit code.
 
-每台设备只运行对应示例。复现下表全部结果需要在五个匹配目标上分别运行。表中列出本次实测设备和所用的 CUDA 驱动 API 版本。
+Each device runs only its own examples. To reproduce the whole table, run the command on each of the five matching targets. The driver API versions below describe the tested environments.
 
-| 实测 GPU | 计算能力 | 驱动 API | 指令形式 | 内核执行次数 | 核对的算术分量 |
+| Tested GPU | Compute capability | Driver API | Forms | Launches | Arithmetic outputs |
 |---|---|---|---:|---:|---:|
 | Tesla V100S | 7.0 | 12.2 | 1 | 2 | 128 |
 | RTX 2080 Ti | 7.5 | 13.2 | 1 | 2 | 128 |
 | RTX 3090 | 8.6 | 13.2 | 2 | 4 | 512 |
 | H100 80GB HBM3 | 9.0 | 13.0 | 2 | 6 | 3,072 |
 | RTX 6000D | 12.0 | 13.2 | 1 | 3 | 384 |
-| 合计 | | | 7 | 17 | 4,224 |
+| Total | | | 7 | 17 | 4,224 |
 
-每项运行单位输入和带负数的输入。H100 两种形式还各跑一组完全相同的非均匀输入。标准布局的 512 个结果均为 19，REGOFFSET 布局的 512 个结果均为 11。RTX 6000D 还运行一次自定义寄存器样例。17 次比对全部通过。设备信息、输入、输出及内核的哈希见 [gpu_results.json](gpu_results.json)。
+Each form ran with unit inputs and a second case including negative values. Both H100 variants also received the same nonuniform buffers. The standard layout produced 19 in all 512 outputs, and the REGOFFSET layout produced 11 in all 512. The RTX 6000D also ran one custom binding. All 17 comparisons passed. See [gpu_results.json](gpu_results.json) for the devices and hashes of the inputs, outputs and cubins.
 
-`python gpu_check.py --offline` 重新生成内核、输入及参考输出，比对存档哈希。GitHub Actions 只运行离线检查。上表的 17 次全缓冲区检查与 P8 的映射探测、留出检验分开统计。对其他显卡、驱动、寄存器组合或输入的适用性需要分别验证。
+`python gpu_check.py --offline` regenerates the kernels, inputs and reference outputs and compares them with archived digests. GitHub Actions runs offline checks only. The 17 full-buffer checks in the table are separate from the P8 probe and holdout counts. Other devices, drivers, bindings and input values need separate validation.
 
-## 两个可复核的结果
+## Two reproducible observations
 
-**Hopper 的第 74 位。** 运行 `python demo.py` 会生成两份 H100 cubin 并逐字节比较。它们只有一个字节不同，异或结果为 `0x04`。该字节在目标指令内的偏移为 9，因此差异位是 `9 × 8 + 2 = 74`。位号从小端机器字最低位的 0 开始。这个实验复核编码差异。团队在 H100 上另用非均匀输入观察到了两种元数据布局对结果的影响。
+**Bit 74 on Hopper.** Run `python demo.py` to compare both H100 cubins byte by byte. Only one byte differs, with an XOR of `0x04` at byte offset 9 within the instruction. Counting from bit zero of the little-endian word gives `9 × 8 + 2 = 74`. This offline check establishes the encoding difference. Separate H100 experiments with nonuniform inputs showed how the two layouts affect computation.
 
-**Blackwell 的数值样例。** 同一脚本还会重建一次 RTX 6000D 实验的自定义内核、输入和预期输出。A、B 的 Q2.6 编码均为 `0x40`，实际值均为 1，尺度字节为 127，累加初值为 3。32 项乘积相加后，每个结果应为 `32 × 1 × 1 + 3 = 35`。脚本将整个缓冲区的 SHA-256 与[实卡记录](blackwell_check.json)比对，覆盖 128 个 FP32 结果和其余寄存器。脚本只做离线比对。
+**A numerical check on Blackwell.** The same script reconstructs the custom kernel, input and expected output from an RTX 6000D experiment. Each Q2.6 input byte is `0x40`, representing 1. Scale bytes are 127 and the accumulator starts at 3. Each output should equal `32 × 1 × 1 + 3 = 35`. The script compares complete buffer hashes against the [recorded GPU digests](blackwell_check.json), covering 128 FP32 outputs and all remaining registers. It runs offline.
 
-## 使用方式
+## Usage
 
-在自己的 Python 程序中，可将公开版根目录加到模块搜索路径，保留两个 JSON 文件和模板目录的相对位置。以下示例返回 16 字节机器字、完整 cubin 及其接口信息。
+For Python reuse, put the public repository root on the module search path and keep both JSON files and the templates in their existing locations. This example returns a 16-byte word, a full cubin and its interface metadata.
 
 ```python
 from tensor_asm import Assembler
@@ -121,40 +121,40 @@ print(info["abi"])
 ```
 
 ```bash
-# 列出两种 H100 元数据布局，再生成其中一种
+# Inspect both H100 metadata layouts and select one.
 python tensor_asm.py -a sm90a --sparse --list
 python tensor_asm.py -a sm90a --metadata regoffset -o hopper.bin
 
-# 直接写 SASS，或给按条件选择的指令指定寄存器
+# Supply SASS directly or override registers after selecting by operation.
 python tensor_asm.py -a sm86 -i "HMMA.16816.F32 R8, R12, R16, R20" -o ampere.cubin
 python tensor_asm.py -a sm120a --input q2.6 --operands "R8,R12,R16,R20,R24,R28,URZ" -o scaled.cubin --json
 ```
 
-- 条件只在公开的 7 项中匹配。没有匹配或匹配多项时停止写出。用 `--list` 检查候选。`--shape` 表示指令形状，应用中的大矩阵还需另行分块。
-- `.bin` 保存 16 个原始字节，`.hex` 保存十六进制整数，`.json` 保存机器字说明，`.cubin` 保存单个实验内核。工具保留已有文件。
-- `--json` 在标准输出中提供结构化记录。`hardware_match` 按整份 cubin 的 SHA-256 匹配历史实卡记录。`default` 和 `blackwell_check` 分别表示默认内核和附加样例，`null` 表示没有对应的整内核记录。
-- H100 示例使用固定的共享内存描述符与寄存器绑定。其余架构允许在示例支持的范围内改变寄存器。对新绑定的数值正确性需单独验证。
+- Filters search the seven examples. A missing or ambiguous match stops generation. Use `--list` to inspect the alternatives. `--shape` describes the instruction tile. Larger problems require separate tiling.
+- Choose `.bin` for 16 raw bytes, `.hex` for the integer, `.json` for word metadata or `.cubin` for a probe kernel. Existing files are preserved.
+- Add `--json` for machine-readable output. `hardware_match` compares the entire cubin SHA-256 with recorded kernels. `default` and `blackwell_check` identify a default binding or the extra Blackwell measurement. `null` means there is no full-kernel match.
+- Hopper examples use fixed descriptors and bindings. The other examples support register changes within their operand constraints. New bindings need independent numerical validation.
 
-### 内核接口
+### Kernel interface
 
-`templates/` 中的 6 个 ELF 模板均为目标位置留出 16 个零字节。编码器写入新构造的机器字。Ampere 的两个示例共用一个模板，Hopper 的两个示例也共用一个模板。Blackwell 的默认绑定和自定义绑定各使用一个模板。
+The six ELF templates in `templates/` have a 16-byte zero-filled instruction slot. The assembler fills it with the newly encoded word. The Ampere pair shares a template, as does the Hopper pair. Blackwell has separate templates for default and custom bindings.
 
-入口为 `tensor_probe(dst, src)`，参数为两个独立的 64 位设备指针。使用一个线程块，动态共享内存为 0。请用 `--json` 获取 `abi.threads`、`abi.src_bytes` 和 `abi.dst_bytes`。缓冲区按物理片段组织。
+The entry point `tensor_probe(dst, src)` takes two independent 64-bit device pointers. Launch one block with zero dynamic shared memory. Use `--json` to read `abi.threads`, `abi.src_bytes` and `abi.dst_bytes`. Buffers contain physical fragments.
 
-| 模板后缀 | 输入与输出布局 |
+| Template suffix | Buffer layout |
 |---|---|
-| `-frame` | 32 个线程，每线程 512 字节。线程 t 的寄存器 Rr 在输入和输出中的字节偏移均为 `512*t + 4*(r-8)`，范围 R8 至 R135 |
-| `sm90a-probe` | 128 个线程。前 2,048 字节为 A，接着 512 字节为 B，随后每线程 16 字节 C 和 4 字节元数据。每线程输出 16 字节 |
-| `sm120a-probe` | 32 个线程。每线程输入 80 字节，A、B、C、两个尺度字分别从偏移 0、16、32、68、72 开始。每线程输出 16 字节 |
+| `-frame` | 32 threads, 512 bytes each. Register Rr of thread t is at byte offset `512*t + 4*(r-8)` in both buffers, for R8 through R135 |
+| `sm90a-probe` | 128 threads. A occupies the first 2,048 bytes, followed by 512 bytes of B. Each thread then has 16 bytes of C and 4 bytes of metadata. Output is 16 bytes per thread |
+| `sm120a-probe` | 32 threads, 80 input bytes per thread. A, B, C and the two scale words start at offsets 0, 16, 32, 68 and 72. Output is 16 bytes per thread |
 
-## 研究方法与测试
+## Method and tests
 
-我们通过 PTX 编译普查建立基线，扫描候选机器编码，用反汇编确认指令形式，再通过真实 GPU 上的输入激励和输出读回来检验计算行为。2,099 是该研究范围内的组合数，同名指令在不同架构上分别计数。研究范围受设备、工具链和实验输入限制，尚不能据此推断所有硬件编码或所有数值行为。
+We built a baseline from PTX compilation, scanned candidate encodings, checked disassembly, and measured output responses to controlled inputs on physical GPUs. The study counts the same mnemonic on different architectures separately. Coverage is bounded by the selected devices, toolchains and inputs. Other hardware encodings and numerical edge cases may exist.
 
 ```bash
 python -m unittest -v
 ```
 
-测试覆盖公开范围、按条件选择、字节序、寄存器更改、ELF 解析、解码失败后的地址对应、文件损坏与留出检验。匹配存档工具版本时，还会在空目录中仅用 PTX 和逆向代码重建全部内核。若 PATH 中有支持对应目标的 `nvdisasm`，还会逐条检查机器字及 cubin 中目标 PC 的反汇编。也可为单次生成加入 `--verify`。本项目的示例使用 CUDA 12.8 工具核对过。
+The tests check scope, selection, byte order, register changes, ELF parsing, decoder gaps, corrupted files and held-out predictions. With matching tools they also rebuild all kernels in an empty directory containing only the PTX and research code. If a compatible `nvdisasm` is on PATH, they also check the raw words and the target program counters inside the cubins. Use `--verify` for a single generation. These examples were checked with CUDA 12.8 tools.
 
-这是独立研究项目，与 NVIDIA 无官方隶属关系。
+This is an independent research project with no official affiliation with NVIDIA.

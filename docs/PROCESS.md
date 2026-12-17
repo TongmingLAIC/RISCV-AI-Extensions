@@ -1,6 +1,6 @@
 # 五代 Tensor Core SASS 逆向实验手册
 
-[研究范围](../README.md) · [English](PROCESS.en.md) · [基准结果](RESULTS.md)
+[研究范围](../README.zh.md) · [English](PROCESS.en.md) · [基准结果](RESULTS.md)
 
 > **本项目仅用于学术研究。**
 

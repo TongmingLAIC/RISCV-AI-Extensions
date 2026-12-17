@@ -4,7 +4,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
-!/README.en.md
+!/README.zh.md
 !/tensor_asm.py
 !/demo.py
 !/gpu_check.py
