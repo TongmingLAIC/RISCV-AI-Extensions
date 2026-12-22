@@ -1,5 +1,7 @@
 # RISCV-AI-Extensions
 
+[![许可证 · 仅限学术研究](docs/license.zh.svg)](LICENSE)
+
 本项目以五代 NVIDIA GPU 产品的 Tensor Core 指令特征库为基础，研究 **RISC-V 社区 AI 指令扩展的设计方法与指令原语**。项目旨在推动国内 AI 指令扩展相关行业标准和国家标准的完善，并为相关国际标准的制定与修订提供实验依据。
 
 > **本项目仅用于学术研究。**

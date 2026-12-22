@@ -1,5 +1,7 @@
 # RISCV-AI-Extensions
 
+[![License – Academic Research Only](docs/license.svg)](LICENSE)
+
 This project draws on a library of Tensor Core instruction features from five generations of NVIDIA GPUs to study **design methods and instruction primitives for AI extensions in the RISC-V community**. We aim to help improve industry and national standards for AI instruction extensions in China and to provide experimental evidence for developing and revising international standards.
 
 > **This project is for academic research purposes only.**

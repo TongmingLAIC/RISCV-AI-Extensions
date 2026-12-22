@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="34" viewBox="0 0 300 34" role="img" aria-labelledby="title">
+  <title id="title">License – Academic Research Only</title>
+  <rect width="300" height="34" rx="6" fill="#ffbf47"/>
+  <path fill="#192b43" d="M6 0H104V34H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Z"/>
+  <g fill="none" stroke="#ffcf70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 8v17m-5 0h10M12 12l8-2 8 2"/>
+    <path d="M13 12l-3 7h6l-3-7Zm14 0-3 7h6l-3-7Z"/>
+    <path d="M10 19q3 5 6 0m8 0q3 5 6 0"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle">
+    <text x="66" y="21.5" font-size="12" letter-spacing="0.8" fill="#ffffff">LICENSE</text>
+    <text x="202" y="22" font-size="14" fill="#14243b">Academic Research Only</text>
+  </g>
+</svg>
