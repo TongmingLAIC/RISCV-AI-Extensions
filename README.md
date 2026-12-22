@@ -3,6 +3,8 @@
 This project draws on a library of Tensor Core instruction features from five generations of NVIDIA GPUs to study **design methods and instruction primitives for AI extensions in the RISC-V community**. We aim to help improve industry and national standards for AI instruction extensions in China and to provide experimental evidence for developing and revising international standards.
 
 > **This project is for academic research purposes only.**
+>
+> The [Academic Research License](LICENSE) permits non-commercial academic research and replication. Retain the original notices and cite the project in publications. Commercial use requires prior written permission from the relevant rights holders.
 
 [中文](README.zh.md) · [Lab guide](docs/PROCESS.en.md) · [Results](docs/RESULTS.md) · [PTX](ptx/) · [Research code](research/) · [Assembler](tensor_asm.py)
 

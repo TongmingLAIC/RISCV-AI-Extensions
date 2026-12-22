@@ -1,0 +1,75 @@
+RISCV-AI-Extensions Academic Research License
+Version 1.0
+
+https://github.com/TongmingLAIC/RISCV-AI-Extensions
+
+Copyright (c) 2026 by the respective copyright holders.
+
+1. Scope
+
+This license covers the code, documentation, examples, templates and
+experimental data published under this license in the RISCV-AI-Extensions
+repository (the "Materials"). Each rights holder grants permission only
+for the rights they control.
+
+The full instruction catalog, encoding rules and experimental archives
+that have not been published in this repository are outside the scope of
+this license. References to those resources confer no right to access or
+use them.
+
+2. Permission for non-commercial academic research
+
+Subject to these terms, the rights holders grant you a worldwide,
+non-exclusive, royalty-free license to use, copy, run and modify the
+Materials solely for non-commercial academic research. This includes
+reproducing experiments, verifying results and conducting further
+scholarly investigations.
+
+Non-commercial academic research means scholarly work undertaken to
+advance or verify knowledge without a commercial purpose. The purpose
+of the work determines whether it qualifies, regardless of affiliation.
+
+3. Attribution and publication
+
+Keep this license and all original authorship, copyright and attribution
+notices with every copy or modified version of the Materials. Clearly
+identify any changes you make.
+
+You may publish your own research findings. In any paper, thesis, report
+or other publication that uses the Materials or reports results obtained
+with them, cite RISCV-AI-Extensions and the repository URL above. Include
+the version or commit used when available and identify any modifications
+that materially affected the reported results.
+
+4. Uses requiring separate permission
+
+Commercial use requires prior written permission from the relevant
+rights holders. This includes selling or licensing the Materials for
+payment, using them to develop or improve a commercial product or
+service, and using them to perform paid consulting work.
+
+This license does not grant a general right to redistribute or sublicense
+the Materials or modified versions. For distribution or other uses beyond
+the permissions above, obtain prior written permission from the relevant
+rights holders. You may contact the project maintainers through the
+repository to request permission.
+
+5. Other rights
+
+The rights holders retain all rights they have not expressly granted.
+Third-party materials remain subject to their own terms. This license
+grants no patent or trademark rights.
+
+Nothing here limits rights you have independently of this license,
+including rights under applicable law, rights to use unprotected facts
+or ideas, and rights to view or fork the repository under GitHub's
+Terms of Service.
+
+6. Disclaimer
+
+To the extent permitted by applicable law, the rights holders provide
+the Materials as is, without express or implied warranties, including
+warranties of accuracy, merchantability, fitness for a particular purpose
+or non-infringement. To the same extent, the rights holders and
+contributors are not liable for damages arising from use of the Materials
+or inability to use them.

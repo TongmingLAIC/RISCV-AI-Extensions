@@ -3,6 +3,7 @@
 *
 !/.gitignore
 !/.gitattributes
+!/LICENSE
 !/README.md
 !/README.zh.md
 !/tensor_asm.py
