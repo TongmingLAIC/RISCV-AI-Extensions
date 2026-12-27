@@ -78,6 +78,26 @@ LE      7e7404040e001071083e000000de4f00
 | H100 | `sm90a` | `HGMMA.SP.REGOFFSET.64x8x32.F32` | One bit changes the metadata layout |
 | RTX 6000D | `sm120a` | `MXQMMA.SF.16832.F32.S2_6.S2_6.E8` | Scaled Q2.6 inputs and FP32 accumulation |
 
+## Check the dense example with CUDA
+
+[kernels/cuda/mma.cu](kernels/cuda/mma.cu) runs the same `mma.sync` variant as [ampere_dense.ptx](ptx/ampere_dense.ptx) on a logical matrix tile. One warp computes `D = A × B + C` with FP16 inputs A (16 × 16) and B (16 × 8), and FP32 C and D (16 × 8). Each lane packs its input fragments and writes four results. The CPU checks all 128 outputs using ordinary matrix indexing.
+
+Use a GPU with compute capability 8.0 or later and a CUDA toolkit that supports the device and host compiler. From the repository root, run the following commands with the GPU visible to `nvcc`.
+
+```bash
+nvcc -std=c++17 -O2 -arch=native kernels/cuda/mma.cu -o mma_check
+./mma_check
+```
+
+On Windows, use a Visual Studio x64 developer shell, name the output `mma_check.exe` and run `.\mma_check.exe`. The `unit` and `signed` cases reuse the dense inputs from [gpu_check.py](gpu_check.py) and give 19 and −34 respectively at every position. The `layout` case varies A, B and C to expose indexing errors. These small binary fractions allow exact comparison. A passing run prints `128/128 outputs match` for each case. Any mismatch or CUDA error returns a nonzero exit code.
+
+To inspect the Ampere target offline, compile the same source for `sm_86` and look for `HMMA.16816.F32` in the disassembly. The compiler chooses the register numbers.
+
+```bash
+nvcc -std=c++17 -O2 -arch=sm_86 -cubin kernels/cuda/mma.cu -o mma_sm86.cubin
+nvdisasm -c mma_sm86.cubin
+```
+
 ## Reproduce on physical GPUs
 
 Run this on a Linux host with a matching GPU, a working NVIDIA driver and Python 3.10 or newer. The checker calls `libcuda.so.1` through ctypes. It needs no NumPy, PyTorch, private records or server configuration.

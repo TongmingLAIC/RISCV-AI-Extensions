@@ -25,6 +25,9 @@
 !/.github/workflows/tests.yml
 !/docs/
 !/ptx/
+!/kernels/
+!/kernels/cuda/
+!/kernels/cuda/mma.cu
 !/research/
 !/evidence/
 !/evidence/device/

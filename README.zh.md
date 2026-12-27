@@ -78,6 +78,26 @@ LE      7e7404040e001071083e000000de4f00
 | H100 | `sm90a` | `HGMMA.SP.REGOFFSET.64x8x32.F32` | 改变元数据布局的单比特差异 |
 | RTX 6000D | `sm120a` | `MXQMMA.SF.16832.F32.S2_6.S2_6.E8` | 带尺度的 Q2.6 输入与 FP32 累加 |
 
+## 用 CUDA 对照验证稠密矩阵乘加
+
+[kernels/cuda/mma.cu](kernels/cuda/mma.cu) 使用与 [ampere_dense.ptx](ptx/ampere_dense.ptx) 相同的 `mma.sync` 指令变体。一个线程束计算 `D = A × B + C`。输入 A（16 × 16）和 B（16 × 8）为 FP16，累加矩阵 C 和输出 D（均为 16 × 8）为 FP32。每个线程按指令要求打包输入并写回 4 个结果，CPU 按矩阵下标独立计算并逐一核对全部 128 个输出。
+
+需要计算能力 8.0 及以上的 GPU，以及与显卡和主机编译器兼容的 CUDA 工具包。在能让 `nvcc` 检测到显卡的环境中，从仓库根目录运行以下命令。
+
+```bash
+nvcc -std=c++17 -O2 -arch=native kernels/cuda/mma.cu -o mma_check
+./mma_check
+```
+
+Windows 用户可在 Visual Studio x64 开发者终端中将输出文件名改为 `mma_check.exe`，然后运行 `.\mma_check.exe`。`unit` 和 `signed` 沿用 [gpu_check.py](gpu_check.py) 的稠密样例输入，每个位置的预期值分别为 19 和 −34。`layout` 按位置改变 A、B、C 的值，用于发现下标映射错误。三组输入均可用二进制精确表示，计算结果可以逐项精确比较。通过时每组显示 `128/128 outputs match`，结果不符或 CUDA 调用出错时程序返回非零退出码。
+
+要离线检查 Ampere 目标，可将同一份源码编译为 `sm_86` 的机器码，在反汇编结果中查找 `HMMA.16816.F32`。具体寄存器编号由编译器分配。
+
+```bash
+nvcc -std=c++17 -O2 -arch=sm_86 -cubin kernels/cuda/mma.cu -o mma_sm86.cubin
+nvdisasm -c mma_sm86.cubin
+```
+
 ## 在真实 GPU 上复现
 
 在装有匹配 GPU、可用 NVIDIA 驱动和 Python 3.10 以上版本的 Linux 主机上运行下列命令。脚本通过标准库 ctypes 调用 `libcuda.so.1`，不依赖 NumPy、PyTorch、私有数据或服务器配置。
