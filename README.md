@@ -18,12 +18,12 @@ This repository shows how to extract and verify instruction features using PTX s
 
 ## Follow an instruction from PTX to hardware
 
-On H100, one bit separates two sparse operations. Does bit 74 change the multiplicands or the source of the sparse selector? Comparing 512 outputs shows identical A, B and C routes with different metadata indices. Switch between the two H100 forms in the interactive report to inspect the same lane and component.
+In our H100 experiment, the 128-bit instruction encodings of `HGMMA.SP.64x8x32.F32` and `HGMMA.SP.REGOFFSET.64x8x32.F32` differ only at bit 74, with the least significant bit numbered 0. For the descriptors and register bindings we tested, both forms use the same A indices, candidate B indices and C index for each of the 512 output components. The mapping of sparse metadata indices differs. To compare the two forms in the interactive report, keep **Lane** and **Component** the same when switching between them.
 
 | Stage | Experiment | Outputs |
 |---|---|---|
 | P5 Compilation | Compile six PTX sources for five targets and match ELF bytes with disassembly | `census.csv` |
-| P6 Encoding | Sweep 4,096 low-bit values and flip each of 128 bits per control | `bits.csv`, `fields.csv` |
+| P6 Encoding | For each reference instruction, sweep all 4,096 values of the low 12 bits (bits 0–11) with the remaining bits fixed. Separately, flip each of the 128 bits once, starting from the original encoding each time. | `bits.csv`, `fields.csv` |
 | P7 Grouping | Deduplicate words, group printed operands and mnemonics, and check compiler evidence | `families.csv`, `candidates.csv` |
 | P8 Device measurements | Infer 1,536 output routes from 5,653 probes and evaluate 21 held-out inputs | `routes/`, `hopper_metadata.csv`, `holdouts.csv` |
 | P8.5 Construction | Rebuild six ELF templates and eight kernels including one extra register binding | `kernels.csv`, `kernels/` |
@@ -34,7 +34,7 @@ On H100, one bit separates two sparse operations. Does bit 74 change the multipl
 python -m research replay
 ```
 
-Open `build/replay/index.html` to explore the compiler matrix, 128-bit map, candidate groups and individual output routes. This mode reads compiler evidence and raw GPU outputs from the repository. It infers the routes again and checks 4,608 held-out components. The reference run found zero mismatches.
+Open `build/replay/index.html` to explore the compiler matrix, 128-bit map, candidate groups and individual output routes. Replay uses the archived compiler records and raw GPU outputs to infer the routes again. We tested three held-out inputs for each of the seven instruction forms. Across these 21 runs, we found zero mismatches when comparing the predicted and recorded GPU values for 4,608 output components.
 
 **Rebuild from source** with CUDA 12.8 `ptxas` and `nvdisasm` on PATH. Each command can run independently.
 
@@ -45,7 +45,7 @@ python -m research build
 
 `derive` requires only the `ptx/` and `research/` directories. `build` also checks the new kernels against the public encoder and device hashes, then analyzes archived measurements. For fresh measurements run `python3 -m research capture --device 0` on each matching Linux GPU. See the [lab guide](docs/PROCESS.en.md) for the procedure and data format.
 
-All stages apply to the seven examples. The private catalog count of 2,099 cannot be recomputed from this sample. The full candidate list remains private.
+Of the seven public SASS forms, five appeared in the compiler output for the six PTX controls on their respective targets. We identified the other two through single-bit scans. Flipping bit 74 of the H100 reference instruction yielded `REGOFFSET`, and flipping bit 2 of the RTX 6000D reference instruction yielded `S2_6`. The full candidate list is private, so the catalog count of 2,099 cannot be recomputed from the public sample.
 
 ## Generate instructions
 
@@ -131,7 +131,7 @@ Each form ran with unit inputs and a second case including negative values. Both
 
 ## Usage
 
-For Python reuse, put the public repository root on the module search path and keep both JSON files and the templates in their existing locations. This example returns a 16-byte word, a full cubin and its interface metadata.
+To use `Assembler` from Python, add the repository root to the module search path. Keep `examples.json`, `blackwell_check.json` and the `templates/` directory alongside `tensor_asm.py`. The separate `gpu_check.py --offline` check also reads `gpu_results.json`. The example below returns a 16-byte instruction word, a complete cubin and its interface metadata.
 
 ```python
 from tensor_asm import Assembler
@@ -156,14 +156,14 @@ python tensor_asm.py -a sm120a --input q2.6 --operands "R8,R12,R16,R20,R24,R28,U
 
 - Filters search the seven examples. A missing or ambiguous match stops generation. Use `--list` to inspect the alternatives. `--shape` describes the instruction tile. Larger problems require separate tiling.
 - Choose `.bin` for 16 raw bytes, `.hex` for the integer, `.json` for word metadata or `.cubin` for a probe kernel. Existing files are preserved.
-- Add `--json` for machine-readable output. `hardware_match` compares the entire cubin SHA-256 with recorded kernels. `default` and `blackwell_check` identify a default binding or the extra Blackwell measurement. `null` means there is no full-kernel match.
+- `--json` prints metadata to standard output. Use `-o <name>.cubin` to generate a probe kernel. The tool then compares the SHA-256 digest of the entire cubin with the recorded digests. `hardware_match` is `default` for a matching default kernel, `blackwell_check` for the extra Blackwell register binding and `null` if neither matches. For instruction-word output, the tool skips the kernel comparison and also reports `null`.
 - Hopper examples use fixed descriptors and bindings. The other examples support register changes within their operand constraints. New bindings need independent numerical validation.
 
 ### Kernel interface
 
 The six ELF templates in `templates/` have a 16-byte zero-filled instruction slot. The assembler fills it with the newly encoded word. The Ampere pair shares a template, as does the Hopper pair. Blackwell has separate templates for default and custom bindings.
 
-The entry point `tensor_probe(dst, src)` takes two independent 64-bit device pointers. Launch one block with zero dynamic shared memory. Use `--json` to read `abi.threads`, `abi.src_bytes` and `abi.dst_bytes`. Buffers contain physical fragments.
+Generated probe kernels use the entry point `tensor_probe(dst, src)` with two independent 64-bit device pointers. Launch one block with zero dynamic shared memory. The buffers contain physical fragments. The CLI includes `abi.threads`, `abi.src_bytes` and `abi.dst_bytes` in JSON only when generating a cubin. For example, run `python tensor_asm.py -a sm90a --metadata regoffset -o hopper.cubin --json`.
 
 | Template suffix | Buffer layout |
 |---|---|
@@ -173,12 +173,12 @@ The entry point `tensor_probe(dst, src)` takes two independent 64-bit device poi
 
 ## Method and tests
 
-We built a baseline from PTX compilation, scanned candidate encodings, checked disassembly, and measured output responses to controlled inputs on physical GPUs. The study counts the same mnemonic on different architectures separately. Coverage is bounded by the selected devices, toolchains and inputs. Other hardware encodings and numerical edge cases may exist.
+We compiled PTX to establish a baseline, scanned candidate encodings, checked the disassembly and measured how physical GPUs responded to controlled inputs. Our full research catalog contains 2,099 distinct pairs of target architecture and full instruction mnemonic. The same mnemonic on two architectures counts twice. The public experiments cover seven selected instruction forms. The results apply only to the devices, toolchains, operand bindings and inputs tested.
 
 ```bash
 python -m unittest -v
 ```
 
-The tests check scope, selection, byte order, register changes, ELF parsing, decoder gaps, corrupted files and held-out predictions. With matching tools they also rebuild all kernels in an empty directory containing only the PTX and research code. If a compatible `nvdisasm` is on PATH, they also check the raw words and the target program counters inside the cubins. Use `--verify` for a single generation. These examples were checked with CUDA 12.8 tools.
+The tests cover the public catalog, instruction selection, byte order, register changes, ELF parsing, decoder gaps, corrupted files and held-out predictions. We verified the seven public SASS forms with CUDA 12.8 (`ptxas` 12.8.61 and `nvdisasm` 12.8.55). When both versions match the archive, the reconstruction test rebuilds eight probe kernels in a clean directory containing only `ptx/` and `research/`. A compatible `nvdisasm` on PATH also enables checks of the raw instruction words and the instructions at the target PCs in the cubins. Use `--verify` to check a single generation. See the CUDA cross-check section above for the separate build requirements of `kernels/cuda/mma.cu`.
 
 This is an independent research project with no official affiliation with NVIDIA.
