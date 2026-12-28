@@ -22,11 +22,11 @@ In our H100 experiment, the 128-bit instruction encodings of `HGMMA.SP.64x8x32.F
 
 | Stage | Experiment | Outputs |
 |---|---|---|
-| P5 Compilation | Compile six PTX sources for five targets and match ELF bytes with disassembly | `census.csv` |
-| P6 Encoding | For each reference instruction, sweep all 4,096 values of the low 12 bits (bits 0–11) with the remaining bits fixed. Separately, flip each of the 128 bits once, starting from the original encoding each time. | `bits.csv`, `fields.csv` |
-| P7 Grouping | Deduplicate words, group printed operands and mnemonics, and check compiler evidence | `families.csv`, `candidates.csv` |
-| P8 Device measurements | Infer 1,536 output routes from 5,653 probes and evaluate 21 held-out inputs | `routes/`, `hopper_metadata.csv`, `holdouts.csv` |
-| P8.5 Construction | Rebuild six ELF templates and eight kernels including one extra register binding | `kernels.csv`, `kernels/` |
+| Compilation | Compile six PTX sources for five targets and match ELF bytes with disassembly | `census.csv` |
+| Encoding | For each reference instruction, sweep all 4,096 values of the low 12 bits (bits 0–11) with the remaining bits fixed. Separately, flip each of the 128 bits once, starting from the original encoding each time. | `bits.csv`, `fields.csv` |
+| Grouping | Deduplicate words, group printed operands and mnemonics, and check compiler evidence | `families.csv`, `candidates.csv` |
+| Device measurements | Infer 1,536 output routes from 5,653 probes and evaluate 21 held-out inputs | `routes/`, `hopper_metadata.csv`, `holdouts.csv` |
+| Construction | Rebuild six ELF templates and eight kernels including one extra register binding | `kernels.csv`, `kernels/` |
 
 **Start offline** with Python 3.10 or newer and the standard library.
 
@@ -121,7 +121,7 @@ Each device runs only its own examples. To reproduce the whole table, run the co
 
 Each form ran with unit inputs and a second case including negative values. Both H100 variants also received the same nonuniform buffers. The standard layout produced 19 in all 512 outputs, and the REGOFFSET layout produced 11 in all 512. The RTX 6000D also ran one custom binding. All 17 comparisons passed. See [gpu_results.json](gpu_results.json) for the devices and hashes of the inputs, outputs and cubins.
 
-`python gpu_check.py --offline` regenerates the kernels, inputs and reference outputs and compares them with archived digests. GitHub Actions runs offline checks only. The 17 full-buffer checks in the table are separate from the P8 probe and holdout counts. Other devices, drivers, bindings and input values need separate validation.
+`python gpu_check.py --offline` regenerates the kernels, inputs and reference outputs and compares them with archived digests. GitHub Actions runs offline checks only. The 17 full-buffer checks in the table are counted separately from the probes used to infer output routes and the runs on held-out inputs. Other devices, drivers, bindings and input values need separate validation.
 
 ## Two reproducible observations
 
